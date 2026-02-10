@@ -240,8 +240,22 @@ with tab1:
         fig.add_trace(go.Scatter(x=events['年齢'], y=events['名目資産'], mode='markers', marker=dict(size=8, color='blue'), name='イベント'))
 
     fig.add_hline(y=0, line_color="red", line_width=1)
-    fig.update_layout(height=400, margin=dict(l=20, r=20, t=30, b=20))
-    st.plotly_chart(fig, use_container_width=True)
+    
+    # --- 【修正箇所】グラフ固定化の設定 ---
+    fig.update_layout(
+        height=400, 
+        margin=dict(l=20, r=20, t=30, b=20),
+        xaxis=dict(fixedrange=True), # X軸のズーム・移動固定
+        yaxis=dict(fixedrange=True), # Y軸のズーム・移動固定
+        dragmode=False,              # ドラッグ操作無効化
+    )
+    
+    # ツールバー非表示・スクロールズーム無効化
+    st.plotly_chart(
+        fig, 
+        use_container_width=True,
+        config={'displayModeBar': False, 'staticPlot': False, 'scrollZoom': False}
+    )
 
 with tab2:
     st.subheader("📅 未来の家計簿ピンポイント診断")
@@ -297,4 +311,5 @@ with tab3:
 # CSVダウンロード
 st.markdown("---")
 csv = df_result.to_csv(index=False).encode('utf-8-sig')
+
 st.download_button("📥 シミュレーション結果をCSVで保存", csv, "simulation_pro.csv", "text/csv")
